@@ -1,0 +1,30 @@
+#!/bin/bash
+
+if [ $(echo $1 | wc -c) -le 1 ]; then
+	printf "Usage: mkdir-from-path [path] [destination path]\n"
+	exit
+fi
+
+if [ $(echo $2 | wc -c) -le 1 ]; then
+	printf "Usage: mkdir-from-path [path] [destination path]\n"
+	exit
+fi
+
+touch .mkdir-from-path.tmp
+echo $1 | grep -o '-e[^/]*' | nl -w1 -s: > .mkdir-from-path.tmp
+
+ass="$2"
+count=1
+ceil=$(cat .mkdir-from-path.tmp | wc -l)
+((ceil--))
+while [ $count -le $ceil ]; do
+	head=$(cat .mkdir-from-path.tmp | grep "-e^$count:.*$")
+	head=${head:$(echo $count | wc -c)}
+	ass="$ass""/""$head"
+	mkdir "$ass"
+	((count++))
+done
+
+rm .mkdir-from-path.tmp
+
+exit
